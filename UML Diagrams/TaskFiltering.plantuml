@@ -1,0 +1,72 @@
+@startuml TaskFilteringAndTraversal
+skinparam classAttributeIconSize 0
+
+interface TaskFilterStrategy {
+    + filter(tasks: List<Task>) : List<Task>
+    + getFilterName() : String
+}
+
+class AllActiveFilterStrategy {
+    + filter(tasks: List<Task>) : List<Task>
+    + getFilterName() : String
+}
+
+class WeeklyFilterStrategy {
+    - referenceDate : LocalDate
+    + filter(tasks: List<Task>) : List<Task>
+    + getFilterName() : String
+}
+
+class UrgentOnlyFilterStrategy {
+    + filter(tasks: List<Task>) : List<Task>
+    + getFilterName() : String
+}
+
+class CategoryFilterStrategy {
+    - targetCategory : String
+    + filter(tasks: List<Task>) : List<Task>
+    + getFilterName() : String
+}
+
+interface TaskIterator {
+    + hasNext() : boolean
+    + next() : Task
+}
+
+interface TaskCollection {
+    + createActiveIterator() : TaskIterator
+    + createOverdueIterator() : TaskIterator
+}
+
+class ActiveTaskIterator {
+    - tasks : List<Task>
+    - position : int
+    + hasNext() : boolean
+    + next() : Task
+}
+
+class OverdueTaskIterator {
+    - tasks : List<Task>
+    - position : int
+    + hasNext() : boolean
+    + next() : Task
+}
+
+class TaskRepository {
+    - tasks : List<Task>
+    + createActiveIterator() : TaskIterator
+    + createOverdueIterator() : TaskIterator
+}
+
+AllActiveFilterStrategy ..|> TaskFilterStrategy
+WeeklyFilterStrategy ..|> TaskFilterStrategy
+UrgentOnlyFilterStrategy ..|> TaskFilterStrategy
+CategoryFilterStrategy ..|> TaskFilterStrategy
+
+ActiveTaskIterator ..|> TaskIterator
+OverdueTaskIterator ..|> TaskIterator
+TaskRepository ..|> TaskCollection
+TaskRepository ..> ActiveTaskIterator : creates
+TaskRepository ..> OverdueTaskIterator : creates
+
+@enduml

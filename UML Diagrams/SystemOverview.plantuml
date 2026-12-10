@@ -1,0 +1,61 @@
+@startuml System-Overview
+skinparam classAttributeIconSize 0
+
+class Main {
+    + {static} main(args: String[]) : void
+}
+
+class TaskManagerFacade {
+    - taskRepository : TaskRepository
+    - taskFactory : TaskFactory
+    - filterStrategy : TaskFilterStrategy
+    + addTask(type: String, title: String, dueDate: LocalDate, category: String) : Task
+    + duplicateTask(taskId: String) : Task
+    + startTask(taskId: String) : void
+    + completeTask(taskId: String) : void
+    + markOverdueTasks(currentDate: LocalDate) : void
+    + setFilterStrategy(strategy: TaskFilterStrategy) : void
+    + getActiveTasks() : List<Task>
+}
+
+class TaskRepository {
+    - {static} instance : TaskRepository
+    - tasks : List<Task>
+    - TaskRepository()
+    + {static} getInstance() : TaskRepository
+    + save(task: Task) : void
+    + findById(taskId: String) : Task
+    + getAllTasks() : List<Task>
+    + createActiveIterator() : TaskIterator
+}
+
+abstract class Task {
+    # id : String
+    # title : String
+    # dueDate : LocalDate
+    # state : TaskState
+    # metadata : TaskMetadataFlyweight
+    + start() : void
+    + complete() : void
+    + markOverdue() : void
+    + setState(state: TaskState) : void
+    + isCompleted() : boolean
+}
+
+interface TaskState
+interface TaskFilterStrategy
+interface TaskIterator
+class TaskFactory
+class TaskMetadataFlyweight
+
+Main --> TaskManagerFacade : runs demo
+TaskRepository --> TaskRepository : instance
+TaskManagerFacade --> TaskRepository : uses
+TaskManagerFacade --> TaskFactory : creates tasks
+TaskManagerFacade --> TaskFilterStrategy : filters out tasks from view
+TaskRepository o-- Task : stores
+TaskRepository ..> TaskIterator : creates
+Task --> TaskState : lifecycle state
+Task --> TaskMetadataFlyweight : shares metadata
+
+@enduml

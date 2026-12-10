@@ -1,0 +1,59 @@
+@startuml TaskState
+skinparam classAttributeIconSize 0
+
+abstract class Task {
+    # id : String
+    # title : String
+    # dueDate : LocalDate
+    # state : TaskState
+    # wasOverdue : boolean
+    + start() : void
+    + complete() : void
+    + markOverdue() : void
+    + setState(state: TaskState) : void
+    + isWasOverdue() : boolean
+    + getStateName() : String
+}
+
+interface TaskState {
+    + start(task: Task) : void
+    + complete(task: Task) : void
+    + markOverdue(task: Task) : void
+    + getStateName() : String
+}
+
+class TodoState {
+    + start(task: Task) : void
+    + complete(task: Task) : void
+    + markOverdue(task: Task) : void
+    + getStateName() : String
+}
+
+class InProgressState {
+    + start(task: Task) : void
+    + complete(task: Task) : void
+    + markOverdue(task: Task) : void
+    + getStateName() : String
+}
+
+class OverdueState {
+    + start(task: Task) : void
+    + complete(task: Task) : void
+    + markOverdue(task: Task) : void
+    + getStateName() : String
+}
+
+class CompletedState {
+    + start(task: Task) : void
+    + complete(task: Task) : void
+    + markOverdue(task: Task) : void
+    + getStateName() : String
+}
+
+Task o-- TaskState : current state
+TodoState ..|> TaskState
+InProgressState ..|> TaskState
+OverdueState ..|> TaskState
+CompletedState ..|> TaskState
+
+@enduml

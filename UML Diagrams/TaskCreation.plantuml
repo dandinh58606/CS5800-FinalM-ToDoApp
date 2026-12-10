@@ -1,0 +1,62 @@
+@startuml TaskCreation
+
+abstract Task{
+    # id: String
+    # title: String
+    # dueDate: LocalDate
+    # state: TaskState
+    # metadata: TaskMetadataFlyweight
+    + start() : void
+    + {abstract} complete() : void
+    + markOverdue() : void
+    + setState(state: TaskState) : void
+    + isCompleted() : boolean
+    + isUrgent() : boolean
+    + getDisplaySummary() : String
+}
+
+class OneTimeTask{
+    + complete() : void
+}
+
+class RecurringTask{
+    - recurrenceIntervalDays : int
+    + complete() : void
+    + scheduleNextOccurrence() : void
+}
+
+class UrgentTask{
+    - priorityLevel : int
+    + complete() : void
+    + isUrgent() : boolean
+}
+
+class TaskFactory{
+    - metadataFactory : TaskMetadataFactory
+    + createTask(type: String, title: String, dueDate: LocalDate, category: String) : Task
+}
+
+class TaskMetadataFlyweight{
+    - category : String
+    - cliBadge : String
+    - colorHex : String
+    + getCategory() : String
+    + getCliBadge() : String
+    + getColorHex() : String
+}
+
+class TaskMetadataFactory {
+    - cache : Map<String, TaskMetadataFlyweight>
+    + getMetadata(category: String) : TaskMetadataFlyweight
+    + getCacheSize() : int
+}
+
+OneTimeTask --|> Task
+RecurringTask --|> Task
+UrgentTask --|> Task
+TaskFactory ..> Task : creates Task
+TaskFactory --> TaskMetadataFactory : uses for metadata
+TaskMetadataFactory o-- TaskMetadataFactory : stores
+Task --> TaskMetadataFlyweight : shares
+
+@enduml
